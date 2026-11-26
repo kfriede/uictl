@@ -1,10 +1,14 @@
 package api
 
 import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -149,5 +153,41 @@ func TestClientPagination(t *testing.T) {
 
 	if len(results) != 5 {
 		t.Errorf("expected 5 total results, got %d", len(results))
+	}
+}
+
+func TestProtectPathAndStream(t *testing.T) {
+	var got string
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.URL.Path
+		_, _ = w.Write([]byte("{\"a\":1}\n{\"a\":2}{\"a\":3}\n"))
+	}))
+	defer srv.Close()
+	c := NewClient(ClientConfig{Host: srv.URL, APIKey: "k", Insecure: true}).ForProtect()
+	n := 0
+	if err := c.Stream(context.Background(), "/v1/subscribe/updates", func(json.RawMessage) error { n++; return nil }); err != nil {
+		t.Fatal(err)
+	}
+	if got != "/proxy/protect/integration/v1/subscribe/updates" || n != 3 {
+		t.Fatalf("path=%q n=%d", got, n)
+	}
+}
+
+func TestPinSHA256(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("{}")) }))
+	defer srv.Close()
+	sum := sha256.Sum256(srv.Certificate().Raw)
+	good := hex.EncodeToString(sum[:])
+	c := NewClient(ClientConfig{Host: srv.URL, APIKey: "k", Insecure: true, PinSHA256: good})
+	if _, err := c.GetRaw("/x"); err != nil {
+		t.Fatalf("good pin: %v", err)
+	}
+	c = NewClient(ClientConfig{Host: srv.URL, APIKey: "k", Insecure: true, PinSHA256: strings.Repeat("0", 64)})
+	if _, err := c.GetRaw("/x"); err == nil {
+		t.Fatal("bad pin accepted")
+	}
+	c = NewClient(ClientConfig{Host: srv.URL, APIKey: "k", PinSHA256: "zz"})
+	if _, err := c.GetRaw("/x"); err == nil {
+		t.Fatal("bad pin format accepted")
 	}
 }

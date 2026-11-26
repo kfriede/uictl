@@ -16,19 +16,21 @@ var (
 	printer *output.Printer
 
 	// Global flags
-	flagJSON     bool
-	flagCSV      bool
-	flagOutput   string
-	flagFields   string
-	flagQuiet    bool
-	flagVerbose  bool
-	flagDebug    bool
-	flagNoColor  bool
-	flagInsecure bool
-	flagProfile  string
-	flagSite     string
-	flagYes      bool
-	flagDryRun   bool
+	flagJSON      bool
+	flagCSV       bool
+	flagOutput    string
+	flagFields    string
+	flagQuiet     bool
+	flagVerbose   bool
+	flagDebug     bool
+	flagNoColor   bool
+	flagInsecure  bool
+	flagCACert    string
+	flagPinSHA256 string
+	flagProfile   string
+	flagSite      string
+	flagYes       bool
+	flagDryRun    bool
 )
 
 var rootCmd = &cobra.Command{
@@ -82,6 +84,8 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&flagDebug, "debug", false, "Enable debug logging (full request/response bodies)")
 
 	// Connection flags
+	rootCmd.PersistentFlags().StringVar(&flagCACert, "ca-cert", os.Getenv("UICTL_CA_CERT"), "PEM file with extra CA/self-signed cert to trust (env UICTL_CA_CERT)")
+	rootCmd.PersistentFlags().StringVar(&flagPinSHA256, "pin-sha256", os.Getenv("UICTL_PIN_SHA256"), "Require server leaf cert SHA-256 fingerprint (hex) (env UICTL_PIN_SHA256)")
 	rootCmd.PersistentFlags().BoolVarP(&flagInsecure, "insecure", "k", false, "Skip TLS certificate verification")
 	rootCmd.PersistentFlags().StringVarP(&flagProfile, "profile", "p", "", "Configuration profile to use")
 	rootCmd.PersistentFlags().StringVarP(&flagSite, "site", "s", "", "Site name or ID")

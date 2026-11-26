@@ -138,6 +138,9 @@ uictl api get /v1/info
 | `viewer` | `list` `get` `update` |
 | `liveview` | `list` `get` `create` `update` |
 | `nvr` | `get` |
+| `arm-profile` | `list` `get` `arm` `disarm` (Protect `/v1/external/arm-profiles`; arm/disarm honour `--dry-run`) |
+| `speaker` | `stop-siren <id>` (`POST /v1/speakers/{id}/stop-siren`) |
+| `subscribe` | `updates [--reconnect]` — NDJSON stream of `/v1/subscribe/updates` on stdout |
 | `alarm` | `webhook` |
 
 ### Utility
@@ -341,3 +344,23 @@ make lint       # just lint
 ## License
 
 MIT
+
+## Protect base path fix
+
+Protect commands (`camera`, `light`, `sensor`, `chime`, `viewer`, `liveview`, `nvr`, `alarm`, and the new ones) now call
+`/proxy/protect/integration/...`. Previously they reused the Network prefix (`/proxy/network/integration`), which returned 404 on
+Protect 7.x consoles.
+
+## Streaming updates (NDJSON)
+
+`uictl subscribe updates` writes one JSON object per line; notices go to stderr. Use `--reconnect` for unattended monitoring
+(exponential backoff up to 30s; 4xx errors such as a bad key exit instead of looping).
+
+## TLS trust without `-k`
+
+Instead of `--insecure`, trust a self-signed controller cert explicitly:
+
+- `--ca-cert FILE` / `UICTL_CA_CERT`: extra PEM roots added to the system pool (`SSL_CERT_FILE` also works).
+- `--pin-sha256 HEX` / `UICTL_PIN_SHA256`: require the server leaf certificate's SHA-256 (DER) fingerprint. Combined with `-k`
+  the pin alone authenticates the server (hostname check skipped). Get it with
+  `openssl s_client -connect HOST:443 </dev/null | openssl x509 -outform DER | sha256sum`.
