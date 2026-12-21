@@ -41,7 +41,7 @@ func init() {
 var cameraListCmd = &cobra.Command{
 	Use: "list", Short: "List all cameras", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -56,7 +56,7 @@ var cameraListCmd = &cobra.Command{
 var cameraGetCmd = &cobra.Command{
 	Use: "get <camera-id>", Short: "Get camera details", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -71,7 +71,7 @@ var cameraGetCmd = &cobra.Command{
 var cameraUpdateCmd = &cobra.Command{
 	Use: "update <camera-id>", Short: "Update camera settings", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -114,7 +114,7 @@ Examples:
   uictl camera snapshot <camera-id> --high-quality > snapshot_hq.jpg`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -149,7 +149,7 @@ var cameraDisableMicCmd = &cobra.Command{
 			printer.Status("Cancelled.")
 			return nil
 		}
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -169,7 +169,7 @@ var cameraDisableMicCmd = &cobra.Command{
 var cameraStreamCmd = &cobra.Command{
 	Use: "stream <camera-id>", Short: "Get existing RTSPS stream URLs", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -190,7 +190,7 @@ Examples:
   uictl camera stream-create <camera-id> --json-input '{"qualities":["high","medium","low"]}'`,
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -232,7 +232,7 @@ var cameraStreamDeleteCmd = &cobra.Command{
 			printer.Status(fmt.Sprintf("[dry-run] Would delete RTSPS stream for camera %s", args[0]))
 			return nil
 		}
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -256,7 +256,7 @@ func init() {
 var cameraTalkbackCmd = &cobra.Command{
 	Use: "talkback <camera-id>", Short: "Create talkback session", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -292,7 +292,7 @@ var ptzGotoCmd = &cobra.Command{
 			printer.Status(fmt.Sprintf("[dry-run] Would move camera %s to preset %s", args[0], args[1]))
 			return nil
 		}
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -312,7 +312,7 @@ var ptzPatrolStartCmd = &cobra.Command{
 			printer.Status(fmt.Sprintf("[dry-run] Would start patrol %s on camera %s", args[1], args[0]))
 			return nil
 		}
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -332,7 +332,7 @@ var ptzPatrolStopCmd = &cobra.Command{
 			printer.Status(fmt.Sprintf("[dry-run] Would stop patrol on camera %s", args[0]))
 			return nil
 		}
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}

@@ -1,7 +1,6 @@
 package api
 
 import (
-	"crypto/tls"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -21,6 +20,8 @@ const (
 	unifiOSAPIPath = "/proxy/network/integration"
 	// Standalone Network Application uses the direct path
 	standaloneAPIPath = "/integration"
+	// Protect's integration API is always served through the UniFi OS proxy
+	protectAPIPath = "/proxy/protect/integration"
 )
 
 // Client is the UniFi API client.
@@ -33,6 +34,8 @@ type Client struct {
 	debug        bool
 	errWriter    io.Writer
 	pathDetected bool
+	tlsErr       error
+	protect      bool // route Do() to the Protect integration API
 }
 
 // ClientConfig configures a Client.
@@ -40,6 +43,8 @@ type ClientConfig struct {
 	Host      string
 	APIKey    string
 	Insecure  bool
+	CACert    string // path to extra PEM CA bundle/pinned cert to trust
+	PinSHA256 string // hex SHA-256 of the server leaf certificate (DER) to require
 	Timeout   time.Duration
 	Verbose   bool
 	Debug     bool
@@ -52,11 +57,8 @@ func NewClient(cfg ClientConfig) *Client {
 		cfg.Timeout = defaultTimeout
 	}
 
-	transport := &http.Transport{
-		TLSClientConfig: &tls.Config{
-			InsecureSkipVerify: cfg.Insecure,
-		},
-	}
+	tlsCfg, tlsErr := buildTLSConfig(cfg)
+	transport := &http.Transport{TLSClientConfig: tlsCfg}
 
 	baseURL := strings.TrimRight(cfg.Host, "/")
 	if !strings.HasPrefix(baseURL, "http") {
@@ -64,6 +66,7 @@ func NewClient(cfg ClientConfig) *Client {
 	}
 
 	return &Client{
+		tlsErr: tlsErr,
 		httpClient: &http.Client{
 			Timeout:   cfg.Timeout,
 			Transport: transport,
@@ -144,6 +147,12 @@ type PageResponse struct {
 // Do performs an HTTP request with retry logic.
 // The path is appended to the detected integration API base URL.
 func (c *Client) Do(method, path string, body io.Reader) (*http.Response, error) {
+	if c.tlsErr != nil {
+		return nil, c.tlsErr
+	}
+	if c.protect {
+		return c.doRequest(method, c.hostURL+protectAPIPath+path, body)
+	}
 	if !c.pathDetected {
 		c.detectAPIPath()
 		c.pathDetected = true
@@ -156,6 +165,9 @@ func (c *Client) Do(method, path string, body io.Reader) (*http.Response, error)
 // bypassing the /integration/ API prefix. Use this for classic API
 // endpoints like /proxy/network/api/s/{site}/...
 func (c *Client) DoRaw(method, path string, body io.Reader) (*http.Response, error) {
+	if c.tlsErr != nil {
+		return nil, c.tlsErr
+	}
 	return c.doRequest(method, c.hostURL+path, body)
 }
 

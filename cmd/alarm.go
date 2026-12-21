@@ -36,7 +36,7 @@ Examples:
 			printer.Status(fmt.Sprintf("[dry-run] Would send alarm webhook with trigger ID %s", args[0]))
 			return nil
 		}
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -69,7 +69,7 @@ var protectInfoCmd = &cobra.Command{
 	Short: "Get Protect application info",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}

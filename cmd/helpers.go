@@ -40,6 +40,8 @@ func newAPIClient() (*api.Client, error) {
 		Host:      cfg.Host,
 		APIKey:    apiKey,
 		Insecure:  cfg.Insecure,
+		CACert:    flagCACert,
+		PinSHA256: flagPinSHA256,
 		Verbose:   cfg.Verbose,
 		Debug:     cfg.Debug,
 		ErrWriter: os.Stderr,
@@ -126,4 +128,14 @@ func parseJSONInput(jsonStr string) (map[string]any, error) {
 // with proper error handling and exit codes.
 func printAPIResult(data any) error {
 	return printer.PrintResult(data)
+}
+
+// newProtectClient is like newAPIClient but targets the Protect integration
+// API (/proxy/protect/integration) instead of the Network one.
+func newProtectClient() (*api.Client, error) {
+	c, err := newAPIClient()
+	if err != nil {
+		return nil, err
+	}
+	return c.ForProtect(), nil
 }

@@ -32,7 +32,7 @@ func init() {
 var lightListCmd = &cobra.Command{
 	Use: "list", Short: "List all lights", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -47,7 +47,7 @@ var lightListCmd = &cobra.Command{
 var lightGetCmd = &cobra.Command{
 	Use: "get <light-id>", Short: "Get light details", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -62,7 +62,7 @@ var lightGetCmd = &cobra.Command{
 var lightUpdateCmd = &cobra.Command{
 	Use: "update <light-id>", Short: "Update light settings", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -111,7 +111,7 @@ func init() {
 var sensorListCmd = &cobra.Command{
 	Use: "list", Short: "List all sensors", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -126,7 +126,7 @@ var sensorListCmd = &cobra.Command{
 var sensorGetCmd = &cobra.Command{
 	Use: "get <sensor-id>", Short: "Get sensor details", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -141,7 +141,7 @@ var sensorGetCmd = &cobra.Command{
 var sensorUpdateCmd = &cobra.Command{
 	Use: "update <sensor-id>", Short: "Update sensor settings", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -190,7 +190,7 @@ func init() {
 var chimeListCmd = &cobra.Command{
 	Use: "list", Short: "List all chimes", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -205,7 +205,7 @@ var chimeListCmd = &cobra.Command{
 var chimeGetCmd = &cobra.Command{
 	Use: "get <chime-id>", Short: "Get chime details", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -220,7 +220,7 @@ var chimeGetCmd = &cobra.Command{
 var chimeUpdateCmd = &cobra.Command{
 	Use: "update <chime-id>", Short: "Update chime settings", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -269,7 +269,7 @@ func init() {
 var viewerListCmd = &cobra.Command{
 	Use: "list", Short: "List all viewers", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -284,7 +284,7 @@ var viewerListCmd = &cobra.Command{
 var viewerGetCmd = &cobra.Command{
 	Use: "get <viewer-id>", Short: "Get viewer details", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -299,7 +299,7 @@ var viewerGetCmd = &cobra.Command{
 var viewerUpdateCmd = &cobra.Command{
 	Use: "update <viewer-id>", Short: "Update viewer settings", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -349,7 +349,7 @@ func init() {
 var liveviewListCmd = &cobra.Command{
 	Use: "list", Short: "List all live views", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -364,7 +364,7 @@ var liveviewListCmd = &cobra.Command{
 var liveviewGetCmd = &cobra.Command{
 	Use: "get <liveview-id>", Short: "Get live view details", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -379,7 +379,7 @@ var liveviewGetCmd = &cobra.Command{
 var liveviewCreateCmd = &cobra.Command{
 	Use: "create", Short: "Create a live view", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -415,7 +415,7 @@ func init() {
 var liveviewUpdateCmd = &cobra.Command{
 	Use: "update <liveview-id>", Short: "Update live view configuration", Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
@@ -462,7 +462,7 @@ func init() {
 var nvrGetCmd = &cobra.Command{
 	Use: "get", Short: "Get NVR details", Args: cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		client, err := newAPIClient()
+		client, err := newProtectClient()
 		if err != nil {
 			return err
 		}
