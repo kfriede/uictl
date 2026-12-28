@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/kfriede/uictl/internal/api"
-	"github.com/kfriede/uictl/internal/config"
 	"github.com/kfriede/uictl/internal/output"
 )
 
@@ -22,24 +21,28 @@ func newAPIClient() (*api.Client, error) {
 		return nil, fmt.Errorf("no host configured")
 	}
 
-	apiKey := cfg.APIKey
-	if apiKey == "" {
-		// Try keyring (non-fatal if keyring unavailable)
-		secret, err := config.GetSecret(cfg.Profile)
-		if err == nil {
-			apiKey = secret
-		}
+	apiKey, _, err := cfg.ResolveAPIKey()
+	if err != nil {
+		printer.PrintError(output.NewAuthError(err.Error()))
+		return nil, err
 	}
-
 	if apiKey == "" {
 		printer.PrintError(output.NewAuthError("No API key configured"))
 		return nil, fmt.Errorf("no API key configured")
+	}
+
+	if cfg.CAFile != "" {
+		if _, err := api.LoadCAPool(cfg.CAFile); err != nil {
+			printer.PrintError(output.NewError(output.ErrCodeConfig, err.Error(), "Fix ca_file in the profile."))
+			return nil, err
+		}
 	}
 
 	return api.NewClient(api.ClientConfig{
 		Host:      cfg.Host,
 		APIKey:    apiKey,
 		Insecure:  cfg.Insecure,
+		CAFile:    cfg.CAFile,
 		Verbose:   cfg.Verbose,
 		Debug:     cfg.Debug,
 		ErrWriter: os.Stderr,

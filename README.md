@@ -309,7 +309,30 @@ uictl login --profile home
 uictl device list --profile office
 ```
 
-**Precedence**: CLI flags > environment variables > config file.
+**Precedence**: CLI flags > profile file (when `--profile` is given) > `UICTL_*` environment variables > `config.yaml` > defaults.
+Without `--profile`, environment variables still beat `config.yaml`. With `--profile`, the profile file wins, so
+`UICTL_HOST`/`UICTL_API_KEY` exported for one controller can never redirect `-p other` to it. A named profile that does
+not exist is an error (no silent fallback). A profile with its own `host` never reuses `UICTL_API_KEY`.
+
+#### Profile file (`~/.config/uictl/<name>.yaml`)
+
+```yaml
+host: 192.168.1.1
+site: default
+insecure: false
+ca_file: /path/to/pinned-ca.pem        # PEM bundle that replaces system roots for this controller
+api_key_cmd: [op-sa, read, "op://Vault/Item/credential"]   # argv, run without a shell
+```
+
+`api_key_cmd` runs with a 30s timeout, stdout is the key (whitespace trimmed). The key is never logged, never
+written to disk, and never shown in errors (only the command's base name and exit status). API key order:
+profile `api_key` > `api_key_cmd` > `UICTL_API_KEY` > OS keyring.
+
+```bash
+uictl config show              # host/site/key *source* (flag|profile|env|config|keyring|api_key_cmd), never the key
+uictl config profiles          # list profiles: name, host, site, key source
+uictl -p northstar firewall policy create --dry-run --json-input '{...}'   # prints profile/host/site target first
+```
 
 ### UniFi OS Auto-Detection
 

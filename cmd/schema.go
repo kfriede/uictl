@@ -98,6 +98,14 @@ func buildSchemaRegistry() map[string]SchemaEntry {
 			Resource: "info", Action: "get", Description: "Get controller application info",
 			Method: "GET", Path: "/v1/info", Example: "uictl info",
 		},
+		"config.show": {
+			Resource: "config", Action: "show", Description: "Show resolved host/site and where each came from (flag/profile/env/config/keyring/api_key_cmd); never prints the API key",
+			Method: "LOCAL", Path: "-", Example: "uictl -p northstar config show",
+		},
+		"config.profiles": {
+			Resource: "config", Action: "profiles", Description: "List saved profiles: name, host, site, API key source (no secrets)",
+			Method: "LOCAL", Path: "-", Example: "uictl config profiles",
+		},
 		"site.list": {
 			Resource: "site", Action: "list", Description: "List local sites",
 			Method: "GET", Path: "/v1/sites", Example: "uictl site list",

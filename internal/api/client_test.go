@@ -2,9 +2,11 @@ package api
 
 import (
 	"encoding/json"
+	"encoding/pem"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -150,4 +152,42 @@ func TestClientPagination(t *testing.T) {
 	if len(results) != 5 {
 		t.Errorf("expected 5 total results, got %d", len(results))
 	}
+}
+
+func TestLoadCAPool(t *testing.T) {
+	dir := t.TempDir()
+	bad := filepath.Join(dir, "bad.pem")
+	if err := os.WriteFile(bad, []byte("not pem"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadCAPool(bad); err == nil {
+		t.Error("expected error for non-PEM ca_file")
+	}
+	if _, err := LoadCAPool(filepath.Join(dir, "missing.pem")); err == nil {
+		t.Error("expected error for missing ca_file")
+	}
+}
+
+func TestCAFileTrustsServerCert(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	pemPath := filepath.Join(t.TempDir(), "ca.pem")
+	der := srv.Certificate().Raw
+	block := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+	if err := os.WriteFile(pemPath, block, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// Without the CA the handshake must fail; with it, succeed.
+	noCA := NewClient(ClientConfig{Host: srv.URL, APIKey: "k"})
+	if _, err := noCA.httpClient.Get(srv.URL); err == nil {
+		t.Fatal("expected TLS failure without ca_file")
+	}
+	withCA := NewClient(ClientConfig{Host: srv.URL, APIKey: "k", CAFile: pemPath})
+	resp, err := withCA.httpClient.Get(srv.URL)
+	if err != nil {
+		t.Fatalf("ca_file not honoured: %v", err)
+	}
+	_ = resp.Body.Close()
 }
