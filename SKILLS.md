@@ -60,7 +60,7 @@ uictl <resource> <action> [flags]
 | --fields | | Comma-separated field mask |
 | --quiet | -q | Suppress non-essential output |
 | --site | -s | Site name or ID |
-| --profile | -p | Configuration profile |
+| --profile | -p | Configuration profile (`~/.config/uictl/<name>.yaml`; beats `UICTL_*` env; missing profile is an error) |
 | --yes | -y | Skip confirmation prompts |
 | --dry-run | | Preview without executing |
 | --insecure | -k | Skip TLS verification |
@@ -142,3 +142,10 @@ uictl device port set <device-id> 4 --network VLAN80_Home --yes
 | 2 | Authentication/permission error |
 | 3 | Resource not found |
 | 4 | Conflict/validation error |
+
+## Profiles and multiple controllers
+
+- Always pass `-p <profile>` when targeting a non-default controller; with `-p`, the profile file beats `UICTL_HOST/SITE/API_KEY`.
+- Profile fields: `host`, `site`, `insecure`, `ca_file` (pinned PEM bundle), `api_key_cmd` (argv list, no shell, stdout = key).
+- `uictl config show` reports the source of host/site/key and never prints the key; `uictl config profiles` lists profiles.
+- `--dry-run` on any mutating command first prints `[dry-run] target: profile=… host=… site=…`; check it before the real run.
