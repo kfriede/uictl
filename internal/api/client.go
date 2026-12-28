@@ -2,11 +2,13 @@ package api
 
 import (
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
 	"math"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -40,10 +42,24 @@ type ClientConfig struct {
 	Host      string
 	APIKey    string
 	Insecure  bool
+	CAFile    string // optional PEM bundle that replaces the system roots
 	Timeout   time.Duration
 	Verbose   bool
 	Debug     bool
 	ErrWriter io.Writer
+}
+
+// LoadCAPool reads a PEM bundle into a cert pool.
+func LoadCAPool(path string) (*x509.CertPool, error) {
+	pem, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("reading ca_file: %w", err)
+	}
+	pool := x509.NewCertPool()
+	if !pool.AppendCertsFromPEM(pem) {
+		return nil, fmt.Errorf("ca_file %s contains no valid PEM certificates", path)
+	}
+	return pool, nil
 }
 
 // NewClient creates a new UniFi API client.
@@ -52,11 +68,15 @@ func NewClient(cfg ClientConfig) *Client {
 		cfg.Timeout = defaultTimeout
 	}
 
-	transport := &http.Transport{
-		TLSClientConfig: &tls.Config{
-			InsecureSkipVerify: cfg.Insecure,
-		},
+	tlsCfg := &tls.Config{
+		InsecureSkipVerify: cfg.Insecure,
 	}
+	if cfg.CAFile != "" {
+		if pool, err := LoadCAPool(cfg.CAFile); err == nil {
+			tlsCfg.RootCAs = pool
+		}
+	}
+	transport := &http.Transport{TLSClientConfig: tlsCfg}
 
 	baseURL := strings.TrimRight(cfg.Host, "/")
 	if !strings.HasPrefix(baseURL, "http") {

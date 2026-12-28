@@ -67,7 +67,7 @@ func Execute() error {
 }
 
 func init() {
-	cobra.OnInitialize(initConfig, initPrinter)
+	cobra.OnInitialize(initConfig, initPrinter, announceDryRunTarget)
 
 	// Output flags
 	rootCmd.PersistentFlags().BoolVar(&flagJSON, "json", false, "Output as JSON")
@@ -111,6 +111,12 @@ func initConfig() {
 	var err error
 	cfg, err = config.Load(flagProfile)
 	if err != nil {
+		if flagProfile != "" {
+			// A named profile that cannot be loaded must never fall back to
+			// env/default values: that could point a write at another site.
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
+		}
 		fmt.Fprintf(os.Stderr, "Warning: could not load config: %v\n", err)
 		cfg = config.Default()
 	}
@@ -118,12 +124,12 @@ func initConfig() {
 	// Apply flag overrides
 	if flagSite != "" {
 		cfg.Site = flagSite
-	} else if s := viper.GetString("site"); s != "" {
-		cfg.Site = s
+		cfg.Sources["site"] = config.SourceFlag
 	}
 
 	if flagInsecure {
 		cfg.Insecure = true
+		cfg.Sources["insecure"] = config.SourceFlag
 	}
 
 	if flagDebug || viper.GetBool("debug") {
@@ -191,4 +197,21 @@ func resolveOutputFormat() output.Format {
 		return output.FormatJSON
 	}
 	return output.FormatTable
+}
+
+// announceDryRunTarget makes the resolved target visible on every dry run so a
+// write aimed at the wrong controller is obvious before it is re-run for real.
+func announceDryRunTarget() {
+	if !flagDryRun || cfg == nil {
+		return
+	}
+	printer.Status(dryRunTarget(cfg))
+}
+
+func dryRunTarget(c *config.Config) string {
+	p := c.Profile
+	if p == "" {
+		p = "(none)"
+	}
+	return fmt.Sprintf("[dry-run] target: profile=%s host=%s site=%s", p, c.Host, c.Site)
 }

@@ -29,6 +29,23 @@ func init() {
 	configCmd.AddCommand(configShowCmd)
 	configCmd.AddCommand(configPathCmd)
 	configCmd.AddCommand(configSetCmd)
+	configCmd.AddCommand(configProfilesCmd)
+}
+
+var configProfilesCmd = &cobra.Command{
+	Use:   "profiles",
+	Short: "List saved profiles (no secrets)",
+	Args:  cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		list, err := config.ListProfiles()
+		if err != nil {
+			return err
+		}
+		if list == nil {
+			list = []config.ProfileInfo{}
+		}
+		return printer.PrintResult(list)
+	},
 }
 
 var configShowCmd = &cobra.Command{
@@ -36,26 +53,26 @@ var configShowCmd = &cobra.Command{
 	Short: "Show current configuration",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		// Redact API key
 		display := map[string]any{
-			"host":     cfg.Host,
-			"site":     cfg.Site,
-			"profile":  cfg.Profile,
-			"insecure": cfg.Insecure,
-			"verbose":  cfg.Verbose,
-			"debug":    cfg.Debug,
+			"host":         cfg.Host,
+			"hostSource":   cfg.Source("host"),
+			"site":         cfg.Site,
+			"siteSource":   cfg.Source("site"),
+			"profile":      cfg.Profile,
+			"insecure":     cfg.Insecure,
+			"verbose":      cfg.Verbose,
+			"debug":        cfg.Debug,
+			"apiKeySource": cfg.APIKeySource(),
+			"precedence":   config.PrecedenceDoc,
 		}
-
-		// Check if API key is set (don't reveal it)
-		if cfg.APIKey != "" {
-			display["apiKey"] = "****" + cfg.APIKey[max(0, len(cfg.APIKey)-4):]
+		if cfg.CAFile != "" {
+			display["caFile"] = cfg.CAFile
+		}
+		// The key itself is never printed, not even a suffix.
+		if cfg.APIKeySource() == config.SourceNone {
+			display["apiKey"] = "(not set)"
 		} else {
-			secret, _ := config.GetSecret(cfg.Profile)
-			if secret != "" {
-				display["apiKey"] = "(stored in keyring)"
-			} else {
-				display["apiKey"] = "(not set)"
-			}
+			display["apiKey"] = "(set)"
 		}
 
 		return printer.PrintResult(display)
@@ -106,11 +123,4 @@ Examples:
 		printer.Success(fmt.Sprintf("Set %s = %s", key, value))
 		return nil
 	},
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
 }
